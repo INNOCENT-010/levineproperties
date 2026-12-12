@@ -4,7 +4,7 @@ import { coverImage, formatNaira, propertyHref } from '@/lib/types';
 
 export function PropertyCard({ property, large = false }: { property: Property; large?: boolean }) {
   const href = propertyHref(property);
-  const leadVideo = property.media[0]?.kind === 'video' ? property.media[0] : null;
+  const leadVideo = property.media.find((item) => item.kind === 'video');
   return <article className={`property-card ${large ? 'large' : ''}`}>
     <Link href={href} className="card-image" aria-label={`View ${property.title}`}>
       {leadVideo ? <video src={leadVideo.url} autoPlay muted loop playsInline preload="metadata" aria-label={leadVideo.alt || property.title} /> : coverImage(property) ? <img src={coverImage(property)!} alt={property.media.find((item) => item.kind === 'image')?.alt || property.title} loading="lazy" /> : <span className="image-placeholder">LEVINE PROPERTIES</span>}
