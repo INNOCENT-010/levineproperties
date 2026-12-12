@@ -2,10 +2,11 @@ import Link from 'next/link';
 import { adminRequest, requireAdmin } from '@/lib/admin';
 import { getHero } from '@/lib/site-media';
 import { saveHeroImage, signOut } from './actions';
+import { importSiteImages } from './import-media';
 
 type Row = { id: string; reference: string; kind: 'stay' | 'sale'; title: string; location: string; publication_status: string; status: string; price_ngn: number };
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ image_saved?: string; image_error?: string }> }) {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ image_saved?: string; image_error?: string; imported?: string; remaining?: string; skipped?: string; import_error?: string }> }) {
   const session = await requireAdmin();
   const [homeHero, sellHero, query] = await Promise.all([getHero('home_hero'), getHero('sell_hero'), searchParams]);
   const response = await adminRequest(session, '/rest/v1/properties?select=id,reference,kind,title,location,publication_status,status,price_ngn&order=updated_at.desc');
@@ -14,6 +15,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     <div className="admin-top"><div><p className="eyebrow">Levine Properties</p><h1>Properties</h1></div><form action={signOut}><button className="admin-text-button">Sign out</button></form></div>
     <p>Create a listing as a draft, add its photos, then publish it when it is ready.</p>
     <Link className="admin-button" href="/admin/new">+ Add a property</Link>
+    <section className="admin-import" aria-labelledby="import-title">
+      <div><h2 id="import-title">Keep images in Supabase</h2><p>Move the packaged hero images and existing supported listing photos into Storage. New uploads already go there. Run again if more listing photos remain.</p></div>
+      <form action={importSiteImages}><button className="admin-button" type="submit">Move existing images</button></form>
+      {query.imported !== undefined && <p className="admin-success" role="status">Moved {query.imported} image(s). {query.remaining !== '0' && `${query.remaining} supported records may remain.`} {query.skipped !== '0' && `${query.skipped} image(s) could not be imported; reupload those in the property editor.`}</p>}
+      {query.import_error && <p className="admin-alert" role="alert">Storage or database setup is missing. Apply both Supabase migrations and try again.</p>}
+    </section>
     <section className="admin-site-images" aria-labelledby="site-images-title">
       <div className="admin-section-heading"><span className="eyebrow dark">SITE PRESENTATION</span><h2 id="site-images-title">Hero images</h2><p>Upload a new image to update the public page immediately. Wide landscape images work best.</p></div>
       {query.image_saved && <p className="admin-success" role="status">Hero image updated.</p>}

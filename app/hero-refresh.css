@@ -50,6 +50,8 @@
 .consultation .sell-form{background:#f5f5f2;padding:32px;align-self:start}
 .consultation .sell-form input,.consultation .sell-form select{background:#fff}
 .admin-site-images{margin:85px 0 60px;border-top:1px solid #ddd;padding-top:40px}
+.admin-import{margin-top:45px;padding:28px 30px;background:#eaece8;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
+.admin-import h2{font-size:26px;font-weight:500;margin:0 0 8px}.admin-import p{font-size:12px;line-height:1.5;color:#5e625d;max-width:600px;margin:0}.admin-import .admin-success,.admin-import .admin-alert{max-width:none;width:100%;margin:0}
 .admin-section-heading h2{font-size:33px;margin:12px 0}
 .admin-section-heading p{font-size:13px;color:#666;line-height:1.5}
 .admin-hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:25px}

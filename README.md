@@ -24,6 +24,10 @@ Without Supabase environment variables, **development only** uses the nine illus
    Confirm the SQL editor reports one inserted row. Only an account in `admin_users` can edit listings. Do not put a secret or service role key in a public environment variable.
 4. Open `/admin/login`, sign in, and use **Add a property**. Save as draft, upload photos, then change visibility to Published. Public pages read only published properties. Up to four JPG/PNG/WebP/MP4 files (15 MB each) can be added per save. The first image is used as the cover. Under **Hero images** in `/admin`, replace the homepage and Sell page images with JPG, PNG or WebP files under 8 MB. The packaged images remain as defaults until an admin uploads replacements.
 
+### Move existing images into Storage
+
+In `/admin`, select **Move existing images** after applying both migrations above. This uploads the packaged homepage and Sell hero images into `site-assets` and changes `site_media` to their public Storage URLs. It also moves up to six existing listing photos per click into `property-media` and updates their `property_media.url` rows. Repeat until no supported records remain. The older nine sample JPGs are included under `public/media` temporarily so legacy `/media/sample-*.jpg` records can be recovered. Existing Unsplash images can also be imported. Other external hosts and missing local files require reupload through the property editor. Newly uploaded property photos and hero replacements already use Supabase Storage.
+
 ## Routes
 
 | Route | Purpose |
