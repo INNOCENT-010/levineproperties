@@ -61,6 +61,17 @@
 .admin-hero-card h3{font-size:22px;margin-bottom:9px}
 .admin-hero-card p{color:#777;font-size:12px;line-height:1.5}
 .admin-hero-card label{display:grid;gap:10px;font-size:12px;font-weight:700;margin:22px 0}
+.admin-hero-card>video{width:100%;aspect-ratio:1.8;object-fit:cover;background:#161b1b}
+.sell-editorial-image video,.sell-feature-image video{width:100%;height:100%;object-fit:cover;display:block}
+.sell-feature-image video{object-position:center 62%}
+.card-image video{width:100%;height:100%;object-fit:cover;display:block}
+.property-video-preview{margin-top:14px;background:#151515}.property-video-preview video{width:100%;max-height:460px;aspect-ratio:16/9;object-fit:cover;display:block}
+.admin-overview{margin:36px 0 30px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.admin-metric{background:#fff;border-top:2px solid #242a25;padding:22px;min-height:128px}
+.admin-metric span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#626762;font-weight:700}
+.admin-metric strong{display:block;font-family:Georgia,serif;font-size:37px;font-weight:400;margin:13px 0 4px}
+.admin-metric small{font-size:11px;color:#818581}
+@media(max-width:700px){.admin-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .admin-hero-card input{width:100%;font-size:12px}
 @media(max-width:900px){
   .home-section:not(.home-sales) .property-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

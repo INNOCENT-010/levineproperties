@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import type { Property } from '@/lib/types';
 import { formatNaira } from '@/lib/types';
+import { trackEnquiry } from '@/components/site-tracker';
 
 export function PropertyDetail({ property }: { property: Property }) {
   const images = property.media.filter((item) => item.kind === 'image');
@@ -34,13 +35,14 @@ export function PropertyDetail({ property }: { property: Property }) {
       catch { setFeedback('The business WhatsApp number has not been configured.'); }
       return;
     }
+    trackEnquiry();
     window.open(`https://wa.me/${contact}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
 
   return <main className="detail-page">
     <div className="detail-top"><Link href={stay ? '/stays' : '/buy'} className="back-link">← Back to {stay ? 'stays' : 'homes'}</Link><div className="detail-title"><div><span className="eyebrow dark">{property.reference} / {stay ? 'SHORT LET' : 'HOME FOR SALE'}</span><h1>{property.title}</h1><span>{property.location}</span></div></div></div>
     <div className="detail-gallery">{images.length ? <><button className="gallery-main" onClick={() => setLightbox(true)} aria-label="Open full gallery"><img src={images[index].url} alt={images[index].alt || property.title} /><span>{index + 1} / {images.length}</span></button><div className="gallery-side">{images.slice(1, 3).map((media, imageIndex) => <button key={media.id} onClick={() => { setIndex(imageIndex + 1); setLightbox(true); }} aria-label={`View photograph ${imageIndex + 2}`}><img src={media.url} alt={media.alt || property.title} /></button>)}{images.length === 1 && <div className="gallery-empty">LEVINE<br />PROPERTIES</div>}</div></> : <div className="gallery-empty">PROPERTY PHOTOGRAPHY COMING SOON</div>}</div>
-    {video && <button className="video-tour" onClick={() => setVideoOpen(true)}>▶ Watch the video tour <span>↗</span></button>}
+    {video && <div className="property-video-preview"><video src={video.url} autoPlay muted loop playsInline preload="metadata" /><button className="video-tour" onClick={() => setVideoOpen(true)}>Watch the video tour <span>↗</span></button></div>}
     <div className="detail-columns"><div className="detail-copy"><div className="fact-row"><span>{property.bedrooms} bedrooms</span><span>{property.bathrooms} bathrooms</span><span>{stay ? `Up to ${property.maxGuests} guests` : 'For sale'}</span></div><h2>A closer look</h2><p>{property.description || 'Contact our team for more about this property.'}</p><hr /><h2>What this space offers</h2><div className="amenities">{property.amenities.length ? property.amenities.map((amenity) => <span key={amenity}>✓ &nbsp;{amenity}</span>) : <span>More details available on enquiry</span>}</div><hr /><h2>Location</h2><p>{property.location}</p><div className="location-panel">{property.area}<small>Lagos, Nigeria</small></div></div>
       <aside className="booking-card"><span className="eyebrow dark">{stay ? 'YOUR STAY' : 'YOUR NEXT HOME'}</span><div className="booking-price">{formatNaira(property.priceNgn)}{stay && <small> / night</small>}</div><div className="availability"><i /> {property.status}</div>{stay && <div className="booking-fields"><label>CHECK-IN<input aria-label="Check-in" type="date" min={today} value={checkIn} onChange={(event) => setCheckIn(event.target.value)} /></label><label>CHECK-OUT<input aria-label="Check-out" type="date" min={checkIn || today} value={checkOut} onChange={(event) => setCheckOut(event.target.value)} /></label><label className="guest-field">GUESTS<select aria-label="Guests" value={guests} onChange={(event) => setGuests(Number(event.target.value))}>{Array.from({ length: Math.max(property.maxGuests, 1) }, (_, i) => <option key={i} value={i + 1}>{i + 1} {i === 0 ? 'guest' : 'guests'}</option>)}</select></label></div>}<button className="button button-dark full" onClick={enquire}>{stay ? 'Enquire on WhatsApp' : 'Request a viewing'} <span>↗</span></button><p className="booking-note">{feedback || (stay ? 'Confirm availability directly with our team.' : 'Speak directly with our team about this home.')}</p></aside>
     </div>

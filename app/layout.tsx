@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SiteTracker } from '@/components/site-tracker';
 import './globals.css';
 import './hero-refresh.css';
 
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-scroll-behavior="smooth"><body><SiteHeader />{children}<SiteFooter /></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth"><body><SiteTracker /><SiteHeader />{children}<SiteFooter /></body></html>;
 }

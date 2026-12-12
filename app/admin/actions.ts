@@ -41,13 +41,13 @@ export async function signOut() {
 export async function saveHeroImage(data: FormData) {
   const session = await requireAdmin();
   const slot = string(data, 'slot');
-  if (slot !== 'home_hero' && slot !== 'sell_hero') redirect('/admin?image_error=slot');
+  if (!['home_hero', 'sell_hero', 'sell_editorial_left', 'sell_editorial_right', 'sell_feature'].includes(slot)) redirect('/admin?image_error=slot');
   const image = data.get('image');
   if (!(image instanceof File) || image.size === 0 ||
-      !['image/jpeg', 'image/png', 'image/webp'].includes(image.type) ||
-      image.size > 8 * 1024 * 1024) redirect('/admin?image_error=file');
+      !['image/jpeg', 'image/png', 'image/webp', 'video/mp4'].includes(image.type) ||
+      image.size > (image.type === 'video/mp4' ? 25 : 8) * 1024 * 1024) redirect('/admin?image_error=file');
 
-  const extension = image.type === 'image/jpeg' ? 'jpg' : image.type === 'image/png' ? 'png' : 'webp';
+  const extension = image.type === 'image/jpeg' ? 'jpg' : image.type === 'image/png' ? 'png' : image.type === 'video/mp4' ? 'mp4' : 'webp';
   const path = `${slot}/${crypto.randomUUID()}.${extension}`;
   let upload: Response;
   try {
@@ -64,7 +64,7 @@ export async function saveHeroImage(data: FormData) {
     saved = await adminRequest(session, '/rest/v1/site_media?on_conflict=slot', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ slot, url: publicUrl,
+      body: JSON.stringify({ slot, url: publicUrl, kind: image.type === 'video/mp4' ? 'video' : 'image',
         alt: slot === 'home_hero' ? 'Levine Properties featured residence' : 'Levine Properties seller feature',
         updated_at: new Date().toISOString() }),
     });
