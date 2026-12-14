@@ -9,6 +9,7 @@ type Row = { id: string; reference: string; kind: 'stay' | 'sale'; title: string
 type Query = { image_saved?: string; image_error?: string; visibility_saved?: string; visibility_error?: string };
 const slots: Array<{ slot: HeroSlot; label: string }> = [
   { slot: 'home_hero', label: 'Homepage hero' },
+  { slot: 'home_statement', label: 'Homepage / Levine experience' },
   { slot: 'sell_hero', label: 'Sell / main hero' },
   { slot: 'sell_editorial_left', label: 'Sell / editorial left' },
   { slot: 'sell_editorial_right', label: 'Sell / editorial right' },
@@ -61,17 +62,17 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Qu
     </section>)}
     {!response.ok && <p className="admin-alert">Could not load inventory. Check the Supabase migration and admin access.</p>}
     <section className="admin-site-images" aria-labelledby="site-images-title">
-      <div className="admin-section-heading"><span className="eyebrow dark">SITE PRESENTATION</span><h2 id="site-images-title">Page images and videos</h2><p>Five separate controls: one homepage hero and four positions on the Sell page. Each upload replaces only its named position.</p></div>
+      <div className="admin-section-heading"><span className="eyebrow dark">SITE PRESENTATION</span><h2 id="site-images-title">Page images and videos</h2><p>Two homepage positions and four Sell page positions. Each upload replaces only its named position.</p></div>
       {query.image_saved && <p className="admin-success" role="status">Page media updated.</p>}
       {query.image_error && <p className="admin-alert" role="alert">{query.image_error === 'file' ? 'Choose an image under 8 MB or MP4 video under 25 MB.' : 'Could not update media. Apply the site media migrations and try again.'}</p>}
       <h3 className="admin-media-group-title">Homepage</h3>
-      <div className="admin-hero-grid">{slots.slice(0, 1).map(({ slot, label }, index) => <form key={slot} action={saveHeroImage} className="admin-hero-card">
+      <div className="admin-hero-grid">{slots.slice(0, 2).map(({ slot, label }, index) => <form key={slot} action={saveHeroImage} className="admin-hero-card">
         <SiteMediaView media={images[index]} />
-        <div className="admin-hero-card-content"><h3>{label}</h3><p>Upload an image or MP4 video for the homepage hero.</p><input type="hidden" name="slot" value={slot} /><MediaUpload name="image" /><button className="admin-button" type="submit">Update this position</button></div>
+        <div className="admin-hero-card-content"><h3>{label}</h3><p>{slot === 'home_hero' ? 'The first image at the top of the homepage.' : 'The Space to pause section. Videos play silently on load.'}</p><input type="hidden" name="slot" value={slot} /><MediaUpload name="image" /><button className="admin-button" type="submit">Update this position</button></div>
       </form>)}</div>
       <h3 className="admin-media-group-title">Sell page — four positions</h3>
-      <div className="admin-hero-grid">{slots.slice(1).map(({ slot, label }, index) => <form key={slot} action={saveHeroImage} className="admin-hero-card">
-        <SiteMediaView media={images[index + 1]} />
+      <div className="admin-hero-grid">{slots.slice(2).map(({ slot, label }, index) => <form key={slot} action={saveHeroImage} className="admin-hero-card">
+        <SiteMediaView media={images[index + 2]} />
         <div className="admin-hero-card-content"><h3>{label}</h3><p>Upload an image or MP4 video. This changes only this position.</p><input type="hidden" name="slot" value={slot} /><MediaUpload name="image" /><button className="admin-button" type="submit">Update this position</button></div>
       </form>)}</div>
     </section>

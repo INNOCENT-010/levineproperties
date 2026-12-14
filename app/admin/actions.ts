@@ -41,7 +41,7 @@ export async function signOut() {
 export async function saveHeroImage(data: FormData) {
   const session = await requireAdmin();
   const slot = string(data, 'slot');
-  if (!['home_hero', 'sell_hero', 'sell_editorial_left', 'sell_editorial_right', 'sell_feature'].includes(slot)) redirect('/admin?image_error=slot');
+  if (!['home_hero', 'home_statement', 'sell_hero', 'sell_editorial_left', 'sell_editorial_right', 'sell_feature'].includes(slot)) redirect('/admin?image_error=slot');
   const image = data.get('image');
   if (!(image instanceof File) || image.size === 0 ||
       !['image/jpeg', 'image/png', 'image/webp', 'video/mp4'].includes(image.type) ||
