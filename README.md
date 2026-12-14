@@ -12,7 +12,7 @@ Without Supabase environment variables, **development only** uses the nine illus
 
 ## Connect Supabase
 
-1. Apply `supabase/migrations/20261211000000_properties.sql`, then `supabase/migrations/20261212000000_site_media.sql`, then `supabase/migrations/20261212010000_site_media_video_analytics.sql`, then `supabase/migrations/20261214000000_property_reference.sql`, then `supabase/migrations/20261214010000_home_statement_media.sql` in your project's SQL Editor or migrations workflow. The last migration adds the homepage statement media position.
+1. Apply the SQL files in `supabase/migrations/` in filename order through `20261214020000_catalog_media.sql`. The last migration adds independent Stays and Buy page header media.
 2. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, and `NEXT_PUBLIC_WHATSAPP_NUMBER` in international digits without `+`. This workspace has a private `.env.local` with the supplied project and phone settings; it is excluded from the shared ZIP and source control.
 3. In Supabase Authentication, create or invite the firm's email user and set a password through Supabase's own secure flow. Do not share the password here. After the user exists, grant admin access in the SQL Editor:
 
@@ -22,7 +22,7 @@ Without Supabase environment variables, **development only** uses the nine illus
    ```
 
    Confirm the SQL editor reports one inserted row. Only an account in `admin_users` can edit listings. Do not put a secret or service role key in a public environment variable.
-4. Open `/admin/login`, sign in, and use **Add a property**. The LP reference is assigned when the new property is saved. Save as draft, preview and upload photos or videos, then publish it. Public pages read only published properties. Up to four JPG/PNG/WebP/MP4 files (15 MB each) can be added per save. The first image is used as the cover. The dashboard separates Stays and Properties for sale, with quick Hide and Publish actions. Under **Page images and videos**, update the homepage hero, the Levine experience section, and four Sell page positions separately. Images must be under 8 MB and MP4 videos under 25 MB. Videos play muted and loop inline. Packaged images remain as defaults until an admin uploads replacements.
+4. Open `/admin/login`, sign in, and use **Add a property**. The LP reference is assigned when the new property is saved. Save as draft, preview and upload photos or videos, then publish it. Public pages read only published properties. Up to four JPG/PNG/WebP/MP4 files (15 MB each) can be added per save. The first image is used as the cover. The dashboard separates Stays and Properties for sale, with quick Hide and Publish actions. Under **Page images and videos**, update the homepage hero, the Levine experience section, Stays and Buy page headers, and four Sell page positions separately. Images must be under 8 MB and MP4 videos under 25 MB. Videos play muted and loop inline. Packaged images remain as defaults until an admin uploads replacements.
 
 The dashboard counts page views and clicks to open WhatsApp during the last seven days, along with published stays and homes. An enquiry click is not a confirmed message or booking. Counts begin when the site events migration is applied; historical visits cannot be recovered.
 

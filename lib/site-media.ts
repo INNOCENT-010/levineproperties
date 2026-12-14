@@ -1,9 +1,11 @@
-export type HeroSlot = 'home_hero' | 'home_statement' | 'sell_hero' | 'sell_editorial_left' | 'sell_editorial_right' | 'sell_feature';
+export type HeroSlot = 'home_hero' | 'home_statement' | 'stays_banner' | 'buy_banner' | 'sell_hero' | 'sell_editorial_left' | 'sell_editorial_right' | 'sell_feature';
 export type SiteMedia = { url: string; alt: string; kind: 'image' | 'video' };
 
 export const heroDefaults: Record<HeroSlot, SiteMedia> = {
   home_hero: { url: '/images/home-hero.png', alt: 'Contemporary Lagos residence at dusk', kind: 'image' },
   home_statement: { url: '/images/sell-hero.png', alt: 'A contemporary residence at dusk', kind: 'image' },
+  stays_banner: { url: '/images/home-hero.png', alt: 'Inviting Lagos residence for a memorable stay', kind: 'image' },
+  buy_banner: { url: '/images/sell-hero.png', alt: 'Distinctive modern home in Lagos', kind: 'image' },
   sell_hero: { url: '/images/sell-hero.png', alt: 'Modern residence at blue hour', kind: 'image' },
   sell_editorial_left: { url: '/images/home-hero.png', alt: 'Contemporary home and landscaped grounds', kind: 'image' },
   sell_editorial_right: { url: '/images/sell-hero.png', alt: 'Modern residence', kind: 'image' },
