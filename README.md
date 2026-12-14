@@ -12,7 +12,7 @@ Without Supabase environment variables, **development only** uses the nine illus
 
 ## Connect Supabase
 
-1. Apply `supabase/migrations/20261211000000_properties.sql`, then `supabase/migrations/20261212000000_site_media.sql`, then `supabase/migrations/20261212010000_site_media_video_analytics.sql` in your project's SQL Editor or migrations workflow. The last migration enables four independent Sell page positions, MP4 media and activity counts.
+1. Apply `supabase/migrations/20261211000000_properties.sql`, then `supabase/migrations/20261212000000_site_media.sql`, then `supabase/migrations/20261212010000_site_media_video_analytics.sql`, then `supabase/migrations/20261214000000_property_reference.sql` in your project's SQL Editor or migrations workflow. The last migration generates LP references automatically for new properties.
 2. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, and `NEXT_PUBLIC_WHATSAPP_NUMBER` in international digits without `+`. This workspace has a private `.env.local` with the supplied project and phone settings; it is excluded from the shared ZIP and source control.
 3. In Supabase Authentication, create or invite the firm's email user and set a password through Supabase's own secure flow. Do not share the password here. After the user exists, grant admin access in the SQL Editor:
 
@@ -22,13 +22,13 @@ Without Supabase environment variables, **development only** uses the nine illus
    ```
 
    Confirm the SQL editor reports one inserted row. Only an account in `admin_users` can edit listings. Do not put a secret or service role key in a public environment variable.
-4. Open `/admin/login`, sign in, and use **Add a property**. Save as draft, upload photos, then change visibility to Published. Public pages read only published properties. Up to four JPG/PNG/WebP/MP4 files (15 MB each) can be added per save. The first image is used as the cover. Under **Page media** in `/admin`, replace the homepage hero and four Sell page positions separately. Images must be under 8 MB and MP4 videos under 25 MB. Videos play muted and loop inline. The packaged images remain as defaults until an admin uploads replacements.
+4. Open `/admin/login`, sign in, and use **Add a property**. The LP reference is assigned when the new property is saved. Save as draft, preview and upload photos or videos, then publish it. Public pages read only published properties. Up to four JPG/PNG/WebP/MP4 files (15 MB each) can be added per save. The first image is used as the cover. The dashboard separates Stays and Properties for sale, with quick Hide and Publish actions. Under **Page images and videos**, update the homepage hero and four Sell page positions separately. Images must be under 8 MB and MP4 videos under 25 MB. Videos play muted and loop inline. The packaged images remain as defaults until an admin uploads replacements.
 
 The dashboard counts page views and clicks to open WhatsApp during the last seven days, along with published stays and homes. An enquiry click is not a confirmed message or booking. Counts begin when the site events migration is applied; historical visits cannot be recovered.
 
-### Move existing images into Storage
+Newly uploaded property photos and page media are stored in Supabase Storage. The nine legacy sample JPGs remain under `public/media` so older local references can still load.
 
-In `/admin`, select **Move existing images** after applying the migrations above. This uploads the packaged homepage and Sell hero images into `site-assets` and changes `site_media` to their public Storage URLs. It also moves up to six existing listing photos per click into `property-media` and updates their `property_media.url` rows. Repeat until no supported records remain. The older nine sample JPGs are included under `public/media` temporarily so legacy `/media/sample-*.jpg` records can be recovered. Existing Unsplash images can also be imported. Other external hosts and missing local files require reupload through the property editor. Newly uploaded property photos and hero replacements already use Supabase Storage.
+The theme follows the visitor's device preference on first visit. The header switch stores a manual choice in that browser.
 
 ## Routes
 

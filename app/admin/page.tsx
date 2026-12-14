@@ -2,11 +2,11 @@ import Link from 'next/link';
 import { adminRequest, requireAdmin } from '@/lib/admin';
 import { getHero, type HeroSlot } from '@/lib/site-media';
 import { SiteMediaView } from '@/components/site-media-view';
-import { saveHeroImage, signOut } from './actions';
-import { importSiteImages } from './import-media';
+import { saveHeroImage, setPropertyVisibility, signOut } from './actions';
+import { MediaUpload } from '@/components/media-upload';
 
 type Row = { id: string; reference: string; kind: 'stay' | 'sale'; title: string; location: string; publication_status: string; status: string; price_ngn: number };
-type Query = { image_saved?: string; image_error?: string; imported?: string; remaining?: string; skipped?: string; import_error?: string };
+type Query = { image_saved?: string; image_error?: string; visibility_saved?: string; visibility_error?: string };
 const slots: Array<{ slot: HeroSlot; label: string }> = [
   { slot: 'home_hero', label: 'Homepage hero' },
   { slot: 'sell_hero', label: 'Sell / main hero' },
@@ -46,32 +46,34 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Qu
     {views === null && <p className="admin-alert">Activity counts will start after the site events migration is applied.</p>}
     <h2>Properties</h2><p>Create a listing as a draft, add its photos, then publish it when it is ready.</p>
     <Link className="admin-button" href="/admin/new">+ Add a property</Link>
-    <div className="admin-list">
-      {properties.map((item) => <Link href={`/admin/properties/${item.id}`} className="admin-list-item" key={item.id}>
-        <span><strong>{item.title}</strong><small>{item.reference} · {item.kind === 'stay' ? 'Short let' : 'For sale'} · {item.location}</small></span>
-        <span className="admin-badge">{item.publication_status} · {item.status}</span>
-      </Link>)}
-      {response.ok && properties.length === 0 && <p>No properties yet. Add the first listing above.</p>}
-    </div>
+    {query.visibility_saved && <p className="admin-success" role="status">Property visibility updated.</p>}
+    {query.visibility_error && <p className="admin-alert" role="alert">Could not update visibility. Please try again.</p>}
+    {(['stay', 'sale'] as const).map((kind) => <section className="admin-property-section" key={kind}>
+      <div className="admin-property-section-title"><h3>{kind === 'stay' ? 'Stays' : 'Properties for sale'}</h3><span>{properties.filter((item) => item.kind === kind).length} listings</span></div>
+      <div className="admin-list">
+        {properties.filter((item) => item.kind === kind).map((item) => <div className="admin-list-item" key={item.id}>
+          <Link href={`/admin/properties/${item.id}`} className="admin-list-link"><strong>{item.title}</strong><small>{item.reference} · {item.location}</small></Link>
+          <span className="admin-badge">{item.publication_status} · {item.status}</span>
+          <form action={setPropertyVisibility}><input type="hidden" name="id" value={item.id} /><input type="hidden" name="visibility" value={item.publication_status === 'published' ? 'draft' : 'published'} /><button type="submit" className="admin-quick-action">{item.publication_status === 'published' ? 'Hide' : 'Publish'}</button></form>
+        </div>)}
+        {response.ok && !properties.some((item) => item.kind === kind) && <p className="admin-empty-list">No {kind === 'stay' ? 'stays' : 'properties for sale'} yet.</p>}
+      </div>
+    </section>)}
     {!response.ok && <p className="admin-alert">Could not load inventory. Check the Supabase migration and admin access.</p>}
     <section className="admin-site-images" aria-labelledby="site-images-title">
-      <div className="admin-section-heading"><span className="eyebrow dark">SITE PRESENTATION</span><h2 id="site-images-title">Page media</h2><p>Each position is independent. Upload an image or an MP4 video; videos preview silently on page load.</p></div>
+      <div className="admin-section-heading"><span className="eyebrow dark">SITE PRESENTATION</span><h2 id="site-images-title">Page images and videos</h2><p>Five separate controls: one homepage hero and four positions on the Sell page. Each upload replaces only its named position.</p></div>
       {query.image_saved && <p className="admin-success" role="status">Page media updated.</p>}
       {query.image_error && <p className="admin-alert" role="alert">{query.image_error === 'file' ? 'Choose an image under 8 MB or MP4 video under 25 MB.' : 'Could not update media. Apply the site media migrations and try again.'}</p>}
-      <div className="admin-hero-grid">{slots.map(({ slot, label }, index) => <form key={slot} action={saveHeroImage} className="admin-hero-card">
+      <h3 className="admin-media-group-title">Homepage</h3>
+      <div className="admin-hero-grid">{slots.slice(0, 1).map(({ slot, label }, index) => <form key={slot} action={saveHeroImage} className="admin-hero-card">
         <SiteMediaView media={images[index]} />
-        <div className="admin-hero-card-content"><h3>{label}</h3><p>Landscape media works best. Videos play muted and loop.</p>
-          <input type="hidden" name="slot" value={slot} />
-          <label>Choose replacement<input name="image" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" required /></label>
-          <button className="admin-button" type="submit">Update media</button>
-        </div>
+        <div className="admin-hero-card-content"><h3>{label}</h3><p>Upload an image or MP4 video for the homepage hero.</p><input type="hidden" name="slot" value={slot} /><MediaUpload name="image" /><button className="admin-button" type="submit">Update this position</button></div>
       </form>)}</div>
-    </section>
-    <section className="admin-import" aria-labelledby="import-title">
-      <div><h2 id="import-title">Keep images in Supabase</h2><p>Move packaged hero images and supported older listing photos into Storage. Run again if photos remain.</p></div>
-      <form action={importSiteImages}><button className="admin-button" type="submit">Move existing images</button></form>
-      {query.imported !== undefined && <p className="admin-success" role="status">Moved {query.imported} image(s). {query.remaining !== '0' && `${query.remaining} records may remain.`} {query.skipped !== '0' && `${query.skipped} could not be imported; reupload those in the property editor.`}</p>}
-      {query.import_error && <p className="admin-alert" role="alert">Storage or database setup is missing. Apply the Supabase migrations and retry.</p>}
+      <h3 className="admin-media-group-title">Sell page — four positions</h3>
+      <div className="admin-hero-grid">{slots.slice(1).map(({ slot, label }, index) => <form key={slot} action={saveHeroImage} className="admin-hero-card">
+        <SiteMediaView media={images[index + 1]} />
+        <div className="admin-hero-card-content"><h3>{label}</h3><p>Upload an image or MP4 video. This changes only this position.</p><input type="hidden" name="slot" value={slot} /><MediaUpload name="image" /><button className="admin-button" type="submit">Update this position</button></div>
+      </form>)}</div>
     </section>
   </main>;
 }

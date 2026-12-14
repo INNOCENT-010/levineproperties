@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { saveProperty } from '@/app/admin/actions';
+import { MediaUpload } from '@/components/media-upload';
 
 export type EditableProperty = {
   id: string; kind: string; title: string; reference: string; location: string; area: string;
@@ -11,7 +12,7 @@ export type EditableProperty = {
 
 export function AdminPropertyForm({ property, error, saved }: { property?: EditableProperty; error?: string; saved?: boolean }) {
   return <main className="admin-shell">
-    <Link href="/admin" className="admin-back">← All properties</Link>
+    <Link href="/admin" className="admin-back"> All properties</Link>
     <h1>{property ? 'Edit property' : 'Add property'}</h1>
     <p>Fields marked * are required. Save as a draft while you prepare the listing.</p>
     {saved && <p className="admin-success" role="status">Property saved.</p>}
@@ -20,7 +21,7 @@ export function AdminPropertyForm({ property, error, saved }: { property?: Edita
       {property && <input type="hidden" name="id" value={property.id} />}
       <div className="admin-form-grid">
         <label>Listing type *<select name="kind" defaultValue={property?.kind ?? 'stay'}><option value="stay">Short let / Airbnb</option><option value="sale">Property for sale</option></select></label>
-        <label>Reference code *<input name="reference" defaultValue={property?.reference} placeholder="LP-001" maxLength={30} required /></label>
+        <div className="admin-reference"><span>Property reference</span><strong>{property?.reference || 'Assigned automatically after saving'}</strong></div>
         <label className="admin-wide">Property title *<input name="title" defaultValue={property?.title} placeholder="Modern 2-bedroom apartment in Lekki" maxLength={120} required /></label>
         <label>Location *<input name="location" defaultValue={property?.location} placeholder="Lekki Phase 1, Lagos" required /></label>
         <label>Area / neighbourhood *<input name="area" defaultValue={property?.area} placeholder="Lekki" required /></label>
@@ -36,7 +37,7 @@ export function AdminPropertyForm({ property, error, saved }: { property?: Edita
         <label className="admin-check"><input type="checkbox" name="featured" defaultChecked={property?.featured} /> Feature on the home page</label>
       </div>
       {property?.property_media?.length ? <div className="admin-media"><h2>Current media</h2><p>Tick any photo or video you want to remove when saving.</p><div className="admin-media-grid">{property.property_media.map((media) => <label key={media.id}>{media.kind === 'image' ? <img src={media.url} alt="Property media" /> : <video src={media.url} autoPlay muted loop playsInline controls preload="metadata" />}<span><input type="checkbox" name="remove_media" value={media.id} /> Remove</span></label>)}</div></div> : null}
-      <label className="admin-upload">Add photos or videos<input name="photos" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple /><small>JPG, PNG, WebP or MP4. Up to 4 files per save, 15 MB each. First photo is the cover.</small></label>
+      <div className="admin-upload"><strong>Add photos or videos</strong><MediaUpload name="photos" multiple maxFiles={4} maxImageMB={15} maxVideoMB={15} /><small>JPG, PNG, WebP or MP4. Up to 4 files per save, 15 MB each. First photo is the cover.</small></div>
       <div className="admin-actions"><button type="submit" className="admin-button">Save property</button><Link href="/admin">Cancel</Link></div>
     </form>
   </main>;

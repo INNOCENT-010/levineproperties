@@ -73,6 +73,21 @@ export async function saveHeroImage(data: FormData) {
   redirect(`/admin?image_saved=${slot}`);
 }
 
+export async function setPropertyVisibility(data: FormData) {
+  const session = await requireAdmin();
+  const id = string(data, 'id');
+  const visibility = string(data, 'visibility');
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !['draft', 'published'].includes(visibility)) redirect('/admin?visibility_error=invalid');
+  try {
+    const response = await adminRequest(session, `/rest/v1/properties?id=eq.${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify({ publication_status: visibility }),
+    });
+    if (!response.ok || (await response.json() as Array<{ id: string }>).length !== 1) redirect('/admin?visibility_error=save');
+  } catch { redirect('/admin?visibility_error=save'); }
+  redirect('/admin?visibility_saved=1');
+}
+
 export async function saveProperty(data: FormData) {
   const session = await requireAdmin();
   const id = string(data, 'id');
@@ -80,13 +95,12 @@ export async function saveProperty(data: FormData) {
   const kind = string(data, 'kind');
   const price = Number(string(data, 'price_ngn'));
   const title = string(data, 'title');
-  const reference = string(data, 'reference').toUpperCase();
   const whatsapp = string(data, 'whatsapp_number').replace(/\D/g, '');
   const status = string(data, 'status');
   const publication = string(data, 'publication_status');
   const integer = (name: string) => Number(string(data, name) || 0);
   const bedrooms = integer('bedrooms'), bathrooms = integer('bathrooms'), max_guests = integer('max_guests');
-  if (!['stay', 'sale'].includes(kind) || title.length < 2 || title.length > 120 || !reference ||
+  if (!['stay', 'sale'].includes(kind) || title.length < 2 || title.length > 120 ||
       !string(data, 'location') || !string(data, 'area') || !Number.isSafeInteger(price) || price <= 0 ||
       ![bedrooms, bathrooms, max_guests].every((n) => Number.isSafeInteger(n) && n >= 0) ||
       !['available', 'reserved', 'booked', 'sold'].includes(status) ||
@@ -95,7 +109,7 @@ export async function saveProperty(data: FormData) {
     redirect(errorUrl('Please complete all required fields with valid values.', id));
   }
   const payload = {
-    kind, title, reference, location: string(data, 'location'), area: string(data, 'area'),
+    kind, title, location: string(data, 'location'), area: string(data, 'area'),
     price_ngn: price, bedrooms, bathrooms, max_guests,
     description: string(data, 'description'),
     amenities: string(data, 'amenities').split(',').map((item) => item.trim()).filter(Boolean),
@@ -112,7 +126,7 @@ export async function saveProperty(data: FormData) {
   } catch { redirect(errorUrl('Could not reach Supabase. Try again.', id)); }
   if (!response.ok) {
     const message = await response.json().catch(() => ({})) as { code?: string };
-    redirect(errorUrl(message.code === '23505' ? 'That reference is already in use.' : 'Could not save the property. Check the database setup and your admin access.', id));
+    redirect(errorUrl(message.code === '23502' ? 'Apply the automatic LP reference migration in Supabase before adding a property.' : 'Could not save the property. Check the database setup and your admin access.', id));
   }
   const rows = await response.json() as Array<{ id: string }>;
   const propertyId = rows[0]?.id;

@@ -22,7 +22,7 @@ export function ListingGrid({ properties, kind }: { properties: Property[]; kind
     <label>BEDROOMS<select value={beds} onChange={(event) => setBeds(Number(event.target.value))}><option value={0}>Any bedrooms</option>{[1,2,3,4,5].map((count) => <option key={count} value={count}>{count}+ bedrooms</option>)}</select></label>
     <label>MAX PRICE<select value={maximum} onChange={(event) => setMaximum(Number(event.target.value))}><option value={0}>Any price</option>{prices.map((price) => <option key={price} value={price}>{formatNaira(price)}</option>)}</select></label>
     <label className="available-filter"><input type="checkbox" checked={available} onChange={(event) => setAvailable(event.target.checked)} /> Available now</label>
-  </div><div className="results-label"><span>{filtered.length} {filtered.length === 1 ? 'property' : 'properties'}</span><span>↘</span></div>
-    {filtered.length ? <div className="property-grid">{filtered.map((property) => <PropertyCard key={property.id} property={property} />)}</div> : <div className="empty-state"><h2>No matches just yet.</h2><p>Try another location or a wider price range.</p><button onClick={() => { setArea('all'); setBeds(0); setMaximum(0); setAvailable(false); }}>Clear filters ↗</button></div>}
+  </div><div className="results-label"><span>{filtered.length} {filtered.length === 1 ? 'property' : 'properties'}</span></div>
+    {filtered.length ? <div className="property-grid">{filtered.map((property) => <PropertyCard key={property.id} property={property} />)}</div> : <div className="empty-state"><h2>No matches just yet.</h2><p>Try another location or a wider price range.</p><button onClick={() => { setArea('all'); setBeds(0); setMaximum(0); setAvailable(false); }}>Clear filters </button></div>}
   </>;
 }
